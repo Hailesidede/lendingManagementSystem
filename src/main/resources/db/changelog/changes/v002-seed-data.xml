@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+    <changeSet id="v002-seed-data" author="HAILE" context="dev">
+        <comment>Insert mock data for development and testing</comment>
+        <sql>
+            -- 1. NOTIFICATION TEMPLATES (Added IDs)
+            INSERT INTO notification_templates (id, template_code, subject, body_template, created_at, updated_at)
+            VALUES
+                (1, 'OVERDUE_ALERT_TEMPLATE', 'URGENT: Loan {loanId} is Overdue', 'Dear Customer, your loan {loanId} is overdue.
+  Your current amount due is KES {amountDue}. Please pay immediately to avoid further penalties.', CURRENT_TIMESTAMP,
+                 CURRENT_TIMESTAMP),
+                (2, 'PAYMENT_RECEIPT_TEMPLATE', 'Payment Received for Loan {loanId}', 'Dear Customer, we have received your payment
+  of KES {amountPaid}. Your remaining balance is KES {remainingBalance}. Thank you for using Orderly Thrifts Lending.',
+                 CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            -- 2. DYNAMIC NOTIFICATION RULES
+            INSERT INTO notification_rules (id, target_template_code, target_segment, target_product_name, priority, active)
+            VALUES (1, 'OVERDUE_ALERT_TEMPLATE', 'HIGH_RISK', NULL, 100, true);
+            INSERT INTO notification_rule_channels (rule_id, channel) VALUES (1, 'SMS'), (1, 'EMAIL');
+
+            INSERT INTO notification_rules (id, target_template_code, target_segment, target_product_name, priority, active)
+            VALUES (2, 'OVERDUE_ALERT_TEMPLATE', 'VIP', NULL, 90, true);
+            INSERT INTO notification_rule_channels (rule_id, channel) VALUES (2, 'EMAIL');
+
+            -- 3. LOAN PRODUCTS
+            INSERT INTO loan_products (id, product_external_id, name, description, min_principal_amount, max_principal_amount,
+                                       tenure_duration, tenure_type, interest_rate_percentage, grace_period_days, status, version, created_at, updated_at)
+            VALUES (1, gen_random_uuid(), 'Payday Express', 'Short term 14-day loan', 1000.00, 50000.00, 14, 'DAYS', 15.0000, 0,
+                    'ACTIVE', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            INSERT INTO loan_product_fees (product_id, fee_name, fee_trigger, calculation_type, amount, application_grace_days)
+            VALUES
+                (1, 'Origination Fee', 'DISBURSEMENT', 'PERCENTAGE', 2.5000, 0),
+                (1, 'Late Penalty', 'LATE_PAYMENT', 'FIXED_AMOUNT', 500.00, 3),
+                (1, 'Daily Default Accrual', 'DAILY_ACCRUAL', 'PERCENTAGE', 0.5000, 5);
+
+            INSERT INTO loan_products (id, product_external_id, name, description, min_principal_amount, max_principal_amount,
+                                       tenure_duration, tenure_type, interest_rate_percentage, grace_period_days, status, version, created_at, updated_at)
+            VALUES (2, gen_random_uuid(), 'Standard SME Installment', '6-month business loan', 50000.00, 1000000.00, 6,
+                    'MONTHS', 12.5000, 0, 'ACTIVE', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            INSERT INTO loan_product_fees (product_id, fee_name, fee_trigger, calculation_type, amount, application_grace_days)
+            VALUES
+                (2, 'Processing Fee', 'DISBURSEMENT', 'FIXED_AMOUNT', 2000.00, 0),
+                (2, 'Late Payment Fee', 'LATE_PAYMENT', 'PERCENTAGE', 5.0000, 7);
+
+            -- 4. CUSTOMERS (Added customer_segment mapping)
+            INSERT INTO customers (id, customer_external_id, first_name, last_name, email, phone_number, national_id,
+                                   credit_score, total_loan_limit, available_loan_limit, customer_segment, status, version, created_at, updated_at)
+            VALUES (1, gen_random_uuid(), 'Neville', 'Goddard', 'vip.customer@example.com', '+254700000001', 'ID-123456', 850,
+                    1000000.00, 500000.00, 'VIP', 'ACTIVE', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            INSERT INTO customer_preferences (customer_external_id, primary_channel, email_enabled, sms_enabled, push_enabled)
+            VALUES ((SELECT customer_external_id FROM customers WHERE id = 1), 'EMAIL', true, true, true);
+
+            INSERT INTO customers (id, customer_external_id, first_name, last_name, email, phone_number, national_id,
+                                   credit_score, total_loan_limit, available_loan_limit, customer_segment, status, version, created_at, updated_at)
+            VALUES (2, gen_random_uuid(), 'John', 'Doe', 'highrisk.doe@example.com', '+254700000002', 'ID-789012', 450, 20000.00, 10000.00, 'HIGH_RISK', 'ACTIVE', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            INSERT INTO customer_preferences (customer_external_id, primary_channel, email_enabled, sms_enabled, push_enabled)
+            VALUES ((SELECT customer_external_id FROM customers WHERE id = 2), 'EMAIL', true, false, false);
+
+            -- 5. LOANS
+            INSERT INTO loans (id, loan_external_id, customer_id, product_id, principal_amount, outstanding_balance,
+                               is_consolidated_billing, consolidated_billing_day, status, version, created_at, updated_at)
+            VALUES (1, gen_random_uuid(), 1, 2, 500000.00, 562500.00, true, 5, 'OPEN', 0, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+
+            INSERT INTO loan_installments (loan_id, installment_number, due_date, amount_due, amount_paid, accumulated_fees,
+                                           status, version)
+            VALUES (1, 1, CURRENT_DATE + INTERVAL '1 month', 93750.00, 0.00, 0.00, 'PENDING', 0);
+
+            INSERT INTO loans (id, loan_external_id, customer_id, product_id, principal_amount, outstanding_balance,
+                               is_consolidated_billing, consolidated_billing_day, status, version, created_at, updated_at)
+            VALUES (2, gen_random_uuid(), 2, 1, 10000.00, 11500.00, false, NULL, 'OPEN', 0, CURRENT_TIMESTAMP,
+                    CURRENT_TIMESTAMP);
+
+            INSERT INTO loan_installments (loan_id, installment_number, due_date, amount_due, amount_paid, accumulated_fees,
+                                           status, version)
+            VALUES (2, 1, CURRENT_DATE - INTERVAL '4 days', 11500.00, 0.00, 0.00, 'PENDING', 0);
+        </sql>
+    </changeSet>
+</databaseChangeLog>

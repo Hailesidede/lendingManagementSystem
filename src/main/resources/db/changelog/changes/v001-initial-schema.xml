@@ -1,0 +1,303 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+            http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.20.xsd">
+
+    <changeSet id="v001-initial-schema" author="HAILE">
+        <comment>Complete baseline schema for Loan Management System</comment>
+
+        <!-- 1. LOAN PRODUCTS -->
+        <createTable tableName="loan_products">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="product_external_id" type="UUID">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="name" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="description" type="VARCHAR(500)"/>
+            <column name="min_principal_amount" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="max_principal_amount" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenure_duration" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tenure_type" type="VARCHAR(15)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="interest_rate_percentage" type="NUMERIC(18, 4)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="grace_period_days" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="loan_product_fees">
+            <column name="product_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fee_name" type="VARCHAR(255)"/>
+            <column name="fee_trigger" type="VARCHAR(255)"/>
+            <column name="calculation_type" type="VARCHAR(255)"/>
+            <column name="amount" type="NUMERIC(18, 4)"/>
+            <column name="application_grace_days" type="INTEGER"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="loan_product_fees" baseColumnNames="product_id" constraintName="fk_product_fee"
+                                 referencedTableName="loan_products" referencedColumnNames="id"/>
+
+        <!-- 2. CUSTOMERS -->
+        <createTable tableName="customers">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_external_id" type="UUID">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="first_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_name" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="phone_number" type="VARCHAR(20)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="national_id" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="credit_score" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="total_loan_limit" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="available_loan_limit" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="customer_segment" type="VARCHAR(255)"/>
+            <column name="version" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="customer_preferences">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_external_id" type="UUID">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="primary_channel" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="email_enabled" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="sms_enabled" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="push_enabled" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- 3. NOTIFICATION SYSTEM -->
+        <createTable tableName="notification_templates">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="template_code" type="VARCHAR(50)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="subject" type="VARCHAR(150)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="body_template" type="TEXT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="notification_rules">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="target_template_code" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_segment" type="VARCHAR(20)"/>
+            <column name="target_product_name" type="VARCHAR(100)"/>
+            <column name="priority" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="active" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="notification_rule_channels">
+            <column name="rule_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="channel" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="notification_rule_channels" baseColumnNames="rule_id"
+                                 constraintName="fk_rule_channels" referencedTableName="notification_rules" referencedColumnNames="id"/>
+
+        <createTable tableName="notification_history">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="customer_external_id" type="UUID">
+                <constraints nullable="false"/>
+            </column>
+            <column name="template_code" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="channel" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="recipient_address" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="compiled_content" type="TEXT"/>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="failure_reason" type="TEXT"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="processed_at" type="TIMESTAMP"/>
+        </createTable>
+
+        <!-- 4. LOANS & INSTALLMENTS -->
+        <createTable tableName="loans">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="loan_external_id" type="UUID">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="customer_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="product_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="principal_amount" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="outstanding_balance" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="is_consolidated_billing" type="BOOLEAN">
+                <constraints nullable="false"/>
+            </column>
+            <column name="consolidated_billing_day" type="INTEGER"/>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT"/>
+            <column name="created_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="updated_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="loans" baseColumnNames="customer_id" constraintName="fk_loan_customer"
+                                 referencedTableName="customers" referencedColumnNames="id"/>
+        <addForeignKeyConstraint baseTableName="loans" baseColumnNames="product_id" constraintName="fk_loan_product"
+                                 referencedTableName="loan_products" referencedColumnNames="id"/>
+
+        <createTable tableName="loan_installments">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="loan_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="installment_number" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+            <column name="due_date" type="DATE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount_due" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="amount_paid" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="accumulated_fees" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="version" type="BIGINT"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="loan_installments" baseColumnNames="loan_id"
+                                 constraintName="fk_installment_loan" referencedTableName="loans" referencedColumnNames="id"/>
+
+        <createTable tableName="payment_transactions">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false"/>
+            </column>
+            <column name="transaction_external_id" type="UUID">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="loan_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="gateway_receipt_number" type="VARCHAR(100)">
+                <constraints nullable="false" unique="true"/>
+            </column>
+            <column name="payment_amount" type="NUMERIC(18, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="processed_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="payment_transactions" baseColumnNames="loan_id"
+                                 constraintName="fk_payment_loan" referencedTableName="loans" referencedColumnNames="id"/>
+
+    </changeSet>
+</databaseChangeLog>
