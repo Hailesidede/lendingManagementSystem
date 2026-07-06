@@ -1,4 +1,4 @@
-# Enterprise Lending & Origination Engine 🚀
+# Enterprise Lending & Origination Engine 
 
 ![Java](https://img.shields.io/badge/Java-17-orange.svg)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.0-brightgreen.svg)
@@ -10,7 +10,7 @@ An **enterprise-grade, event-driven Spring Boot application** designed to automa
 
 ---
 
-## 🏗 Architecture Overview
+## Architecture Overview
 
 The application adopts a modular monolith approach, logically segregating bounded contexts while utilizing Apache Kafka for decoupled, asynchronous inter-domain communication. 
 
@@ -48,7 +48,7 @@ graph TD
 
 ---
 
-## 🧠 Core Domain Modules
+## Core Domain Modules
 
 ### 1. Product Module
 Responsible for the creation and dynamic configuration of loan products.
@@ -77,7 +77,7 @@ A decoupled event listener that acts on the system's financial pulse.
 
 ---
 
-## 🛠 Technology Stack
+## Technology Stack
 
 * **Language**: Java 17 (Records, Sealed Classes, Pattern Matching)
 * **Framework**: Spring Boot 3.3.0
@@ -88,7 +88,7 @@ A decoupled event listener that acts on the system's financial pulse.
 
 ---
 
-## 🚀 Setup & Installation
+## Setup & Installation
 
 ### 1. Prerequisites
 * **Java 17 JDK**
@@ -134,11 +134,11 @@ Watch the startup logs: You will see Kafka topics provisioned, the database seed
 
 ---
 
-## 📖 API Reference & Usage Guide
+## API Reference & Usage Guide
 
 *All endpoints consume/produce `application/json` and utilize UUIDs to prevent IDOR.*
 
-### 👤 Customer Module
+### Customer Module
 **Register a Customer**
 ```http
 POST /api/v1/customers
@@ -155,7 +155,7 @@ POST /api/v1/customers
 GET /api/v1/customers/{customerId}
 ```
 
-### 📦 Product Module
+### Product Module
 **Create an advanced Loan Product**
 ```http
 POST /api/v1/products
@@ -170,7 +170,7 @@ POST /api/v1/products
 }
 ```
 
-### 💸 Loan Origination
+### Loan Origination
 **Originate a Loan with Consolidated Billing**
 ```http
 POST /api/v1/origination/apply
@@ -183,7 +183,7 @@ POST /api/v1/origination/apply
 ```
 *Note: If `isConsolidatedBilling` is true, the engine recalculates the exact prorated gap days to align with the customer's `preferredBillingDay`.*
 
-### 🏦 Repayment Ingestion
+### Repayment Ingestion
 **Webhook for Gateway Payments**
 ```http
 POST /api/v1/repayments
@@ -197,7 +197,7 @@ POST /api/v1/repayments
 
 ---
 
-## 🎨 Design Patterns Implemented
+## Design Patterns Implemented
 
 1. **Domain-Driven Design (DDD)**: High cohesion within bounded contexts, preventing "God classes".
 2. **Event-Driven / Pub-Sub**: Kafka decouples high-throughput financial transactions from latency-prone network calls (email/SMS).
@@ -207,7 +207,7 @@ POST /api/v1/repayments
 
 ---
 
-## 🧪 Testing Strategy
+##Testing Strategy
 - **Unit Tests**: Using JUnit 5 and Mockito to heavily test the financial mathematics (proration, fee application) in isolation.
 - **Integration Tests**: `@SpringBootTest` utilizing **Testcontainers** to spin up ephemeral PostgreSQL and Kafka instances to ensure end-to-end repository and broker stability.
 
